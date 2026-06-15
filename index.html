@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>質因數分解練習</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 使用 Google Fonts 的 Inter 字體 */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+        /* 增加一個簡單的動畫效果 */
+        .feedback-animation {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 讓數字輸入框不顯示上下箭頭 */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+          -webkit-appearance: none; 
+          margin: 0; 
+        }
+        input[type=number] {
+          -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- 整體容器，包含練習區和計算區 -->
+    <div class="flex flex-col md:flex-row items-start justify-center gap-8 w-full max-w-5xl">
+
+        <!-- 左側：主卡片容器 -->
+        <div class="w-full max-w-lg bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center order-1 md:order-none">
+            
+            <!-- 標題 -->
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-800 mb-2">質因數分解練習</h1>
+            <p class="text-slate-500 mb-6">挑戰看看，你是分解達人嗎？</p>
+            
+            <!-- 難度選擇 -->
+            <div class="mb-6">
+                <label class="block text-slate-600 mb-3 font-medium">選擇難度：</label>
+                <div class="flex flex-wrap justify-center gap-x-3 gap-y-2" id="difficulty-selector">
+                    <div>
+                        <input type="radio" id="level1" name="difficulty" value="1" class="hidden peer">
+                        <label for="level1" class="px-4 py-2 border-2 border-slate-300 rounded-lg cursor-pointer peer-checked:bg-sky-500 peer-checked:text-white peer-checked:border-sky-500 transition-colors">50以內</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="level2" name="difficulty" value="2" class="hidden peer" checked>
+                        <label for="level2" class="px-4 py-2 border-2 border-slate-300 rounded-lg cursor-pointer peer-checked:bg-sky-500 peer-checked:text-white peer-checked:border-sky-500 transition-colors">50~100</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="level3" name="difficulty" value="3" class="hidden peer">
+                        <label for="level3" class="px-4 py-2 border-2 border-slate-300 rounded-lg cursor-pointer peer-checked:bg-sky-500 peer-checked:text-white peer-checked:border-sky-500 transition-colors">100~150</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="level4" name="difficulty" value="4" class="hidden peer">
+                        <label for="level4" class="px-4 py-2 border-2 border-slate-300 rounded-lg cursor-pointer peer-checked:bg-sky-500 peer-checked:text-white peer-checked:border-sky-500 transition-colors">150以上</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 題目區 -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-lg p-6 my-6">
+                <p class="text-slate-600 mb-2 text-sm">請將下面的數字寫成標準分解式：</p>
+                <p id="question" class="text-5xl md:text-6xl font-bold text-sky-600 tracking-wider">12</p>
+            </div>
+
+            <!-- 輸入區 -->
+            <div>
+                <label class="block text-slate-600 mb-4 font-medium">請填入底數和指數：</label>
+                <p class="text-sm text-slate-500 mb-4 -mt-2">遇到較大的數字，可以先在右邊計算區找出所有因數，再轉寫成標準分解式喔！</p>
+                <div id="answer-container" class="flex flex-wrap items-center justify-center gap-x-2 gap-y-4">
+                    <!-- 預設四組輸入框 -->
+                    <div class="flex items-center">
+                        <input type="number" class="base-input w-16 text-center text-lg p-2 border-2 border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <span class="text-xl font-semibold relative -top-2 mx-1">^</span>
+                        <input type="number" class="exponent-input w-12 text-center text-lg p-2 border-2 border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                    <span class="text-2xl font-bold text-slate-400">×</span>
+                    <div class="flex items-center">
+                        <input type="number" class="base-input w-16 text-center text-lg p-2 border-2 border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <span class="text-xl font-semibold relative -top-2 mx-1">^</span>
+                        <input type="number" class="exponent-input w-12 text-center text-lg p-2 border-2 border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                     <span class="text-2xl font-bold text-slate-400">×</span>
+                    <div class="flex items-center">
+                        <input type="number" class="base-input w-16 text-center text-lg p-2 border-2 border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        <span class="text-xl font-semibold relative -top-2 mx-1">^</span>
+                        <input type="number" class="exponent-input w-12 text-center text-lg p-2 border-2 border-slate-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 提示訊息 -->
+            <div id="hint-container" class="mt-4 h-6">
+                 <p id="hint" class="text-sky-600 font-medium"></p>
+            </div>
+
+            <!-- 按鈕區 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                <button id="hint-btn" class="w-full bg-yellow-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-yellow-600 active:bg-yellow-700 transition-transform transform active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                    💡 給我提示
+                </button>
+                <button id="check-btn" class="w-full bg-sky-500 text-white font-bold py-3 px-4 rounded-lg hover:bg-sky-600 active:bg-sky-700 transition-transform transform active:scale-95">
+                    檢查答案
+                </button>
+                <button id="new-question-btn" class="w-full bg-slate-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-slate-700 active:bg-slate-800 transition-transform transform active:scale-95">
+                    下一題
+                </button>
+            </div>
+
+            <!-- 回饋訊息 -->
+            <div id="feedback-container" class="mt-4 h-8">
+                <p id="feedback" class="text-lg font-semibold"></p>
+            </div>
+        </div>
+
+        <!-- 右側：計算區 -->
+        <div class="w-full md:w-80 bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center order-2 md:order-none">
+            <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-4">📝 計算區</h2>
+            <p class="text-slate-500 mb-6 text-sm">在這裡找出所有因數，幫助你分解！</p>
+            <div id="calculation-area" class="space-y-3">
+                <!-- 計算列 -->
+                <div class="flex items-center justify-center gap-2">
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none" readonly>
+                    <span class="font-semibold text-slate-500">=</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                    <span class="font-semibold text-slate-500">×</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                </div>
+                <div class="flex items-center justify-center gap-2">
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none" readonly>
+                    <span class="font-semibold text-slate-500">=</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                    <span class="font-semibold text-slate-500">×</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                </div>
+                <div class="flex items-center justify-center gap-2">
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none" readonly>
+                    <span class="font-semibold text-slate-500">=</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                    <span class="font-semibold text-slate-500">×</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                </div>
+                <div class="flex items-center justify-center gap-2">
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none" readonly>
+                    <span class="font-semibold text-slate-500">=</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                    <span class="font-semibold text-slate-500">×</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                </div>
+                 <div class="flex items-center justify-center gap-2">
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none" readonly>
+                    <span class="font-semibold text-slate-500">=</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                    <span class="font-semibold text-slate-500">×</span>
+                    <input type="number" class="calc-input w-1/4 text-center p-2 border-b-2 border-slate-300 focus:border-sky-500 outline-none">
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DOM 元素
+        const questionElement = document.getElementById('question');
+        const answerContainer = document.getElementById('answer-container');
+        const checkBtn = document.getElementById('check-btn');
+        const newQuestionBtn = document.getElementById('new-question-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const feedbackElement = document.getElementById('feedback');
+        const hintElement = document.getElementById('hint');
+        const calculationArea = document.getElementById('calculation-area');
+        const difficultySelector = document.getElementById('difficulty-selector');
+
+        // 狀態變數
+        let currentNumber = 0;
+        let correctFactors = {}; // 儲存標準分解式的結果, e.g., { '2': 2, '3': 1 } for 12
+        let hintCount = 0;
+        let revealedHints = [];
+
+        /**
+         * 質因數分解函式
+         * @param {number} num - 要被分解的數字
+         * @returns {number[]} - 質因數陣列
+         */
+        function primeFactorize(num) {
+            const factors = [];
+            let divisor = 2;
+
+            while (num >= 2) {
+                if (num % divisor === 0) {
+                    factors.push(divisor);
+                    num = num / divisor;
+                } else {
+                    divisor++;
+                }
+            }
+            return factors;
+        }
+
+        /**
+         * 生成一個新的題目
+         */
+        function generateNewQuestion() {
+            const baseInputs = answerContainer.querySelectorAll('.base-input');
+            const exponentInputs = answerContainer.querySelectorAll('.exponent-input');
+            // 讀取選擇的難度
+            const selectedDifficulty = document.querySelector('input[name="difficulty"]:checked').value;
+            let min, max;
+
+            switch (selectedDifficulty) {
+                case '1': // 50以內
+                    min = 12;
+                    max = 49;
+                    break;
+                case '2': // 50~100
+                    min = 50;
+                    max = 100;
+                    break;
+                case '3': // 100~150
+                    min = 101;
+                    max = 150;
+                    break;
+                case '4': // 150以上
+                    min = 151;
+                    max = 300; // 設定一個上限
+                    break;
+                default:
+                    min = 50;
+                    max = 100;
+            }
+            
+            currentNumber = Math.floor(Math.random() * (max - min + 1)) + min;
+            
+            // 計算正確答案
+            const factorsArray = primeFactorize(currentNumber);
+            correctFactors = factorsArray.reduce((acc, factor) => {
+                acc[factor] = (acc[factor] || 0) + 1;
+                return acc;
+            }, {});
+            
+            // 更新畫面
+            questionElement.textContent = currentNumber;
+            feedbackElement.textContent = '';
+            feedbackElement.className = 'text-lg font-semibold';
+            
+            // 重置提示
+            hintElement.textContent = '';
+            hintCount = 0;
+            revealedHints = [];
+            hintBtn.disabled = false;
+            
+            // 清空所有答案輸入框
+            baseInputs.forEach(input => input.value = '');
+            exponentInputs.forEach(input => input.value = '');
+
+            // 清空計算區並將題目數字填入每一列
+            const calcRows = calculationArea.querySelectorAll('div.flex');
+            calcRows.forEach(row => {
+                const inputs = row.querySelectorAll('.calc-input');
+                inputs.forEach((input, index) => {
+                    if (index === 0) {
+                        // 第一個輸入框填入題目數字
+                        input.value = currentNumber;
+                    } else {
+                        // 清空其他輸入框
+                        input.value = '';
+                    }
+                });
+            });
+            
+            baseInputs[0].focus();
+        }
+
+        /**
+         * 檢查使用者的答案
+         */
+        function checkAnswer() {
+            const baseInputs = answerContainer.querySelectorAll('.base-input');
+            const exponentInputs = answerContainer.querySelectorAll('.exponent-input');
+            const userFactorsMap = {};
+            let hasInput = false;
+
+            try {
+                 for (let i = 0; i < baseInputs.length; i++) {
+                    const baseStr = baseInputs[i].value;
+                    const expStr = exponentInputs[i].value;
+
+                    if (baseStr) {
+                        hasInput = true;
+                        let base = parseInt(baseStr, 10);
+                        // 如果指數為空，預設為 1
+                        let exponent = expStr ? parseInt(expStr, 10) : 1;
+
+                        if (isNaN(base) || isNaN(exponent) || base <= 1 || exponent < 1) {
+                             throw new Error('Invalid format');
+                        }
+                        
+                        userFactorsMap[base] = (userFactorsMap[base] || 0) + exponent;
+                    }
+                }
+
+                if (!hasInput) {
+                    showFeedback('請輸入答案！', 'text-yellow-600');
+                    return;
+                }
+
+                const correctKeys = Object.keys(correctFactors).sort((a,b) => a-b);
+                const userKeys = Object.keys(userFactorsMap).sort((a,b) => a-b);
+
+                if (JSON.stringify(correctKeys) !== JSON.stringify(userKeys)) {
+                     showFeedback('不對喔，再想一想 🤔', 'text-red-500');
+                     return;
+                }
+                
+                const isCorrect = correctKeys.every(key => {
+                    return correctFactors[key] === userFactorsMap[key];
+                });
+
+                if (isCorrect) {
+                    showFeedback('答對了！你真棒！🎉', 'text-green-600');
+                } else {
+                    showFeedback('不對喔，再想一想 🤔', 'text-red-500');
+                }
+
+            } catch (error) {
+                showFeedback('格式錯誤，請檢查輸入 🧐', 'text-red-500');
+            }
+        }
+
+        /**
+         * 顯示提示
+         */
+        function showHint() {
+            const sortedFactors = Object.keys(correctFactors).map(Number).sort((a, b) => a - b);
+            
+            // 如果沒有更多提示，則直接返回
+            if (hintCount >= sortedFactors.length || hintCount >= 3) {
+                return; 
+            }
+
+            revealedHints.push(sortedFactors[hintCount]);
+            hintCount++;
+
+            hintElement.textContent = `提示：質因數包含 ${revealedHints.join(', ')}`;
+            
+            // 如果這是最後一個可用提示，則禁用按鈕
+            if (hintCount >= sortedFactors.length || hintCount >= 3) {
+                hintBtn.disabled = true;
+            }
+        }
+
+
+        /**
+         * 顯示回饋訊息
+         * @param {string} message - 要顯示的訊息
+         * @param {string} colorClass - Tailwind CSS 的顏色 class
+         */
+        function showFeedback(message, colorClass) {
+            feedbackElement.textContent = message;
+            feedbackElement.className = `text-lg font-semibold ${colorClass} feedback-animation`;
+            setTimeout(() => {
+                feedbackElement.classList.remove('feedback-animation');
+            }, 500);
+        }
+
+        // 事件監聽
+        checkBtn.addEventListener('click', checkAnswer);
+        newQuestionBtn.addEventListener('click', generateNewQuestion);
+        hintBtn.addEventListener('click', showHint);
+        difficultySelector.addEventListener('change', generateNewQuestion);
+        
+        // 讓使用者可以按 Enter 鍵檢查答案
+        answerContainer.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // 網頁載入時就生成第一個題目
+        generateNewQuestion();
+    </script>
+
+</body>
+</html>
